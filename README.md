@@ -31,7 +31,7 @@ State is stored in HCP Terraform (organization `stourhoek`). Each stack gets its
 
 For `github`: open a pull request, `test.yml` runs the tests and HCP posts a speculative plan. After merging to `main`, HCP plans and waits for you to confirm the apply in its UI. Provider credentials (`GITHUB_TOKEN`) are sensitive environment variables on the HCP workspace, never in this repo.
 
-The `cloud` block names the workspace only. The organization comes from the `TF_CLOUD_ORGANIZATION` environment variable.
+The `cloud` block lives in `stacks/github/cloud.tf` and names the workspace only. The organization comes from the `TF_CLOUD_ORGANIZATION` environment variable.
 
 ## Requirements
 
@@ -57,7 +57,7 @@ terraform init -backend=false   # see note below
 terraform test
 ```
 
-The tests use a mocked `github` provider, so they need no credentials or network. Note that `terraform init` contacts HCP whenever a `cloud` block exists, even with `-backend=false`. CI removes the block from its own checkout first; locally, run `init` with `TF_CLOUD_ORGANIZATION` set and a valid login.
+The tests use a mocked `github` provider, so they need no credentials or network. Note that `terraform init` contacts HCP whenever a `cloud` block exists, even with `-backend=false`. CI deletes `cloud.tf` from its own checkout first; locally, run `init` with `TF_CLOUD_ORGANIZATION` set and a valid login.
 
 ## Credentials
 

@@ -27,10 +27,9 @@ jobs:
       - run: terraform fmt -check -recursive
 
       # init contacts HCP whenever a cloud block exists, even with -backend=false.
-      # Strip it from this throwaway checkout so CI needs no credentials.
-      - name: Remove cloud block (CI checkout only)
-        run: |
-          perl -0pi -e 's/\n  # State lives.*?\n  cloud \{.*?\n  \}\n//s' versions.tf
+      # Delete it from this throwaway checkout so CI needs no credentials.
+      - name: Remove cloud.tf (CI checkout only)
+        run: rm cloud.tf
 
       - run: terraform init -backend=false -input=false
 
