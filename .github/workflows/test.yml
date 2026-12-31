@@ -1,0 +1,38 @@
+name: test
+
+# Safe on a public repo: GitHub-hosted runner, no secrets, no state access.
+# Deploys are handled by HCP Terraform (VCS-driven workspace terraformulous-github).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  stack-github:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: stacks/github
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+
+      - run: terraform fmt -check -recursive
+
+      # init contacts HCP whenever a cloud block exists, even with -backend=false.
+      # Delete it from this throwaway checkout so CI needs no credentials.
+      - name: Remove cloud.tf (CI checkout only)
+        run: rm cloud.tf
+
+      - run: terraform init -backend=false -input=false
+
+      - run: terraform validate
+
+      - run: terraform test
